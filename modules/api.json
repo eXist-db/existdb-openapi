@@ -380,7 +380,7 @@
       "post": {
         "summary": "Execute query and return cursor",
         "operationId": "query:execute",
-        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed.",
+        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed. Requires that the caller may submit XQuery for execution, which is configured for the whole database with the submission attribute of <xquery> in conf.xml (default: any user who is logged in, not guest).",
         "tags": [
           "Query"
         ],
@@ -475,6 +475,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "The request has no login, and the database does not let guest submit XQuery for execution. Who may is configured for the whole database, with the submission attribute of <xquery> in conf.xml."
+          },
+          "403": {
+            "description": "The user is not allowed to submit XQuery for execution: submission is disabled for the database, or the database predates the submission setting, in which case no query is executed."
           },
           "400": {
             "description": "Bad request. Either a request-validation error (missing `query` field or malformed `context-item` XML) with an `{ error }` body, or — when the submitted query itself fails to compile or evaluate (a standard XPath/XQuery error) — a structured `QueryError` body with user-relative `line`/`column`.",
@@ -608,7 +614,7 @@
             }
           },
           "404": {
-            "description": "Cursor not found or expired",
+            "description": "Cursor not found or expired, or it belongs to another user. Only the user who created a cursor, and members of the dba group, can fetch from it or close it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4017,7 +4023,7 @@
       "post": {
         "summary": "Evaluate query and return serialized results as plain text",
         "operationId": "query:eval",
-        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern.",
+        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern. Requires that the caller may submit XQuery for execution, which is configured for the whole database with the submission attribute of <xquery> in conf.xml (default: any user who is logged in, not guest).",
         "tags": [
           "Query"
         ],
@@ -4094,6 +4100,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "The request has no login, and the database does not let guest submit XQuery for execution. Who may is configured for the whole database, with the submission attribute of <xquery> in conf.xml."
+          },
+          "403": {
+            "description": "The user is not allowed to submit XQuery for execution: submission is disabled for the database, or the database predates the submission setting, in which case no query is executed."
           }
         }
       }

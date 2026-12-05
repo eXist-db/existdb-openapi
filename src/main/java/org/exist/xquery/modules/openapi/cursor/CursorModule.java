@@ -47,7 +47,8 @@ public class CursorModule extends AbstractInternalModule {
     public static final FunctionDef[] functions = functionDefs(
             functionDefs(Eval.class, Eval.FS_EVAL),
             functionDefs(Fetch.class, Fetch.FS_FETCH),
-            functionDefs(Close.class, Close.FS_CLOSE)
+            functionDefs(Close.class, Close.FS_CLOSE),
+            functionDefs(SubmissionAllowed.class, SubmissionAllowed.FS_SUBMISSION_ALLOWED)
     );
 
     public CursorModule(final Map<String, List<?>> parameters) {

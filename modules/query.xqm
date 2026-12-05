@@ -45,6 +45,31 @@ declare %private function query:serialization-params($params as map(*)) as map(*
 };
 
 (:~
+ : Refuse to execute a submitted query.
+ :
+ : Who may submit an XQuery and have it executed is configured for the whole
+ : database, with the submission attribute of <xquery> in conf.xml, and applies
+ : here as it does to the REST server, the XML-RPC API and the WebSocket
+ : endpoint. cursor:submission-allowed() asks the database; it is false also
+ : if the database predates that setting, and then no query is executed.
+ :
+ : @param $request the incoming request map
+ : @return 401 for a request without a login, 403 for a user who is logged in
+ :)
+declare %private function query:submission-denied($request as map(*)) {
+    let $logged-in := not($request?user?name = ("guest", "nobody"))
+    return
+        roaster:response(
+            if ($logged-in) then 403 else 401,
+            "application/json",
+            map {
+                "error": "Not allowed to submit XQuery for execution",
+                "code": "cursor:submission-denied"
+            }
+        )
+};
+
+(:~
  : Determine the user-relative error coordinates — the position in the client's
  : submitted query, the frame an editor needs to place a marker.
  :
@@ -150,6 +175,7 @@ declare %private function query:error-response(
  : @return map with cursor ID, item count, elapsed time, and timing breakdown
  :)
 declare function query:execute($request as map(*)) {
+    if (not(cursor:submission-allowed())) then query:submission-denied($request) else
     let $body := $request?body
     let $expression := $body?query
     let $module-load-path := $body?module-load-path
@@ -241,7 +267,16 @@ declare function query:fetch($request as map(*)) {
         "indent": ($request?parameters?indent, "yes")[1]
     }
     return
-        cursor:fetch($cursor-id, $start, $count, $ser)
+        (: a cursor of somebody else is not told apart from one which does not exist :)
+        try {
+            cursor:fetch($cursor-id, $start, $count, $ser)
+        } catch err:FOER0000 {
+            if (contains($err:description, "Cursor not found")) then
+                roaster:response(404, "application/json",
+                    map { "error": "Cursor not found or expired" })
+            else
+                error($err:code, $err:description, $err:value)
+        }
 };
 
 (:~
@@ -286,6 +321,7 @@ declare
     %output:method("text")
     %output:media-type("text/plain")
 function query:eval($request as map(*)) {
+    if (not(cursor:submission-allowed())) then query:submission-denied($request) else
     let $body       := $request?body
     let $expression := $body?query
     let $count      := xs:integer(($body?count, 50)[1])

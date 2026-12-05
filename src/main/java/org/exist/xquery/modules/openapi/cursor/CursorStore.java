@@ -9,6 +9,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.source.Source;
+import org.exist.security.Subject;
 import org.exist.storage.XQueryPool;
 import org.exist.xquery.CompiledXQuery;
 import org.exist.xquery.XQueryContext;
@@ -150,31 +151,52 @@ public final class CursorStore {
      * remain valid across fetch requests. When {@code source} and
      * {@code compiled} are non-null, the compiled query is returned to the
      * shared {@link XQueryPool} when the cursor is evicted or closed.
+     * The cursor belongs to {@code owner}: only that user and members of the
+     * dba group can fetch from it or close it.
      */
-    public String put(final String cursorId, final Sequence result, final int itemCount,
+    public String put(final String cursorId, final Subject owner, final Sequence result, final int itemCount,
                       final XQueryContext evalContext,
                       @Nullable final Source source,
                       @Nullable final CompiledXQuery compiled) {
-        store.put(cursorId, new CursorEntry(result, itemCount, evalContext, source, compiled));
+        store.put(cursorId, new CursorEntry(owner.getName(), result, itemCount, evalContext, source, compiled));
         logger.debug("Cursor {} stored ({} items)", cursorId, itemCount);
         return cursorId;
     }
 
     /**
-     * Retrieve a cursor entry by ID.
+     * Retrieve a cursor for a user: the one who created it, or a member of the dba group.
+     *
+     * @param cursorId the cursor ID
+     * @param subject the user who asks for the cursor
+     * @return the cursor entry; null if there is none, if it has expired, or if it is a cursor
+     *     of somebody else, which is not told apart
      */
     @Nullable
-    public CursorEntry get(final String cursorId) {
-        return store.getIfPresent(cursorId);
+    public CursorEntry get(final String cursorId, final Subject subject) {
+        final CursorEntry entry = store.getIfPresent(cursorId);
+        if (entry == null || !entry.isAccessibleBy(subject)) {
+            if (entry != null) {
+                logger.debug("Cursor {} of '{}' refused to '{}'", cursorId, entry.owner(), subject.getName());
+            }
+            return null;
+        }
+        return entry;
     }
 
     /**
      * Explicitly remove a cursor (client-initiated close).
      *
-     * @return true if the cursor existed and was removed, false if not found
+     * @param cursorId the cursor ID
+     * @param subject the user who closes the cursor: the one who created it, or a member of the
+     *     dba group
+     * @return true if the cursor existed and was removed, false if not found or not of that user
      */
-    public boolean remove(final String cursorId) {
-        final boolean existed = store.getIfPresent(cursorId) != null;
+    public boolean remove(final String cursorId, final Subject subject) {
+        final boolean existed = get(cursorId, subject) != null;
+        if (!existed) {
+            // nothing to close, or not for this user to close
+            return false;
+        }
         store.invalidate(cursorId);
         logger.debug("Cursor {} closed (found={})", cursorId, existed);
         return existed;
@@ -187,7 +209,15 @@ public final class CursorStore {
      * the cursor's eviction can return the compiled query to the
      * {@link XQueryPool} for reuse by subsequent identical requests.
      */
-    public record CursorEntry(Sequence result, int itemCount, XQueryContext evalContext,
+    public record CursorEntry(String owner, Sequence result, int itemCount, XQueryContext evalContext,
                               @Nullable Source source, @Nullable CompiledXQuery compiled) {
+
+        /**
+         * @param subject a user
+         * @return true if the cursor is of that user, or the user is a member of the dba group
+         */
+        public boolean isAccessibleBy(final Subject subject) {
+            return subject.hasDbaRole() || owner.equals(subject.getName());
+        }
     }
 }

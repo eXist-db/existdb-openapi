@@ -116,7 +116,7 @@ public class Fetch extends BasicFunction {
             }
         }
 
-        final CursorStore.CursorEntry entry = CursorStore.getInstance().get(cursorId);
+        final CursorStore.CursorEntry entry = CursorStore.getInstance().get(cursorId, context.getBroker().getCurrentSubject());
         if (entry == null) {
             throw new XPathException(this, ErrorCodes.FOER0000, "Cursor not found or expired: " + cursorId);
         }
