@@ -62,10 +62,10 @@ declare %private function query:submission-denied($request as map(*)) {
         roaster:response(
             if ($logged-in) then 403 else 401,
             "application/json",
-            map {
-                "error": "Not allowed to submit XQuery for execution",
-                "code": "cursor:submission-denied"
-            }
+            (: The reason, and that the database has a setting for it, are not
+             : the caller's business: say no more than Roaster does when it
+             : refuses a request. :)
+            map { "error": "Access denied" }
         )
 };
 

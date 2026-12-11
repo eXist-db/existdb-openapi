@@ -31,7 +31,8 @@ describe('/api/query, /api/eval — who may submit a query', () => {
       cy.request({ url, method: 'POST', body: { query: '1 + 1' }, failOnStatusCode: false })
         .then(response => {
           expect(response.status).to.eq(401);
-          expect(response.body.code).to.eq('cursor:submission-denied');
+          // says no more than that: no reason, no setting
+          expect(response.body).to.deep.eq({ error: 'Access denied' });
         });
     });
 

@@ -380,7 +380,7 @@
       "post": {
         "summary": "Execute query and return cursor",
         "operationId": "query:execute",
-        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed. Requires that the caller may submit XQuery for execution, which is configured for the whole database with the `submission` attribute of `<xquery>` in conf.xml (default: any user who is logged in, not guest).",
+        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed. Only users who may run queries can call this; by default, any user who is logged in.",
         "tags": [
           "Query"
         ],
@@ -4037,7 +4037,7 @@
       "post": {
         "summary": "Evaluate query and return serialized results as plain text",
         "operationId": "query:eval",
-        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern. Requires that the caller may submit XQuery for execution, which is configured for the whole database with the `submission` attribute of `<xquery>` in conf.xml (default: any user who is logged in, not guest).",
+        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern. Only users who may run queries can call this; by default, any user who is logged in.",
         "tags": [
           "Query"
         ],
