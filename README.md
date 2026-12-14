@@ -136,6 +136,10 @@ follow as well.
 | `enabled` | everybody, including requests without a login |
 | `disabled` | nobody |
 
+Only these two routes are affected, because only they execute code which comes
+with the request. Every other route is unchanged: what it returns or changes
+follows, as before, from the permissions of the calling user in the database.
+
 A request which may not gets `401` without a login and `403` with one. This
 application has no setting of its own for this. On an eXist-db which predates
 the `submission` setting no query is executed at all, for any user: update
