@@ -192,14 +192,13 @@ public final class CursorStore {
      * @return true if the cursor existed and was removed, false if not found or not of that user
      */
     public boolean remove(final String cursorId, final Subject subject) {
-        final boolean existed = get(cursorId, subject) != null;
-        if (!existed) {
+        if (get(cursorId, subject) == null) {
             // nothing to close, or not for this user to close
             return false;
         }
         store.invalidate(cursorId);
-        logger.debug("Cursor {} closed (found={})", cursorId, existed);
-        return existed;
+        logger.debug("Cursor {} closed", cursorId);
+        return true;
     }
 
     /**

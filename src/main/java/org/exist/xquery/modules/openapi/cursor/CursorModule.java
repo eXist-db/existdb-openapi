@@ -58,6 +58,10 @@ public class CursorModule extends AbstractInternalModule {
         final long expireMs = getLongParam(parameters, PARAM_CURSOR_EXPIRE_AFTER_ACCESS, 300_000);
         final long maxWeight = getLongParam(parameters, PARAM_CURSOR_MAXIMUM_WEIGHT, 0);
 
+        // ask now, so that a database which cannot say who may submit a query is reported in the
+        // log when the module is loaded and not when the first query is refused
+        QuerySubmission.isAvailable();
+
         CursorStore.configure(maxSize, expireMs, maxWeight);
         logger.debug("Cursor store: maximumSize={}, expireAfterAccess={}ms, maximumWeight={}",
                 maxSize, expireMs, maxWeight > 0 ? maxWeight : "unlimited");

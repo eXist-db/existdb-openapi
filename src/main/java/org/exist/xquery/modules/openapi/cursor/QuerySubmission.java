@@ -87,10 +87,18 @@ final class QuerySubmission {
         try {
             final Object setting = Lookup.XQUERY.invoke(broker.getConfiguration());
             return (boolean) Lookup.IS_ALLOWED.invoke(setting, broker.getCurrentSubject());
-        } catch (final Throwable e) {
+        } catch (final Exception | LinkageError e) {
             LOG.error("Could not ask the database who may submit a query: no query is executed", e);
             return false;
+        } catch (final Throwable e) {
+            // out of memory, stack overflow and the like are not an answer to who may submit
+            throw sneak(e);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> RuntimeException sneak(final Throwable e) throws T {
+        throw (T) e;
     }
 
     /**

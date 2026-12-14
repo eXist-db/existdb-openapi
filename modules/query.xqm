@@ -270,12 +270,9 @@ declare function query:fetch($request as map(*)) {
         (: a cursor of somebody else is not told apart from one which does not exist :)
         try {
             cursor:fetch($cursor-id, $start, $count, $ser)
-        } catch err:FOER0000 {
-            if (contains($err:description, "Cursor not found")) then
-                roaster:response(404, "application/json",
-                    map { "error": "Cursor not found or expired" })
-            else
-                error($err:code, $err:description, $err:value)
+        } catch cursor:not-found {
+            roaster:response(404, "application/json",
+                map { "error": "Cursor not found or expired" })
         }
 };
 
