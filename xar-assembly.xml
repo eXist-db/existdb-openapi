@@ -95,6 +95,14 @@
     </components>
 
     <changelog>
+        <change xmlns="http://exist-db.org/xquery/repo" version="0.10.1">
+            <ul xmlns="http://www.w3.org/1999/xhtml">
+                <li>Security: <code>/api/query</code> and <code>/api/eval</code> no longer run a query for everybody. The database decides who may submit a query, with the <code>submission</code> attribute of <code>&lt;xquery&gt;</code> in <code>conf.xml</code>: by default any user who is logged in, not guest. A request which may not gets <code>401</code> without a login and <code>403</code> with one, and is not told why (<a href="https://github.com/eXist-db/existdb-openapi/security/advisories/GHSA-5vjv-4hqv-p2mr">GHSA-5vjv-4hqv-p2mr</a>).</li>
+                <li>On an eXist-db which predates the <code>submission</code> setting, 7.0.0-beta5 and older, no query is executed at all, for any user: update eXist-db.</li>
+                <li>A cursor belongs to the user who created it. Only that user and members of the <code>dba</code> group can fetch from it or close it; for everybody else it does not exist (<code>404</code>).</li>
+                <li>The OpenAPI contract version (<code>info.version</code>) is 0.15.0: the query routes describe their <code>401</code> and <code>403</code> responses.</li>
+            </ul>
+        </change>
         <change xmlns="http://exist-db.org/xquery/repo" version="0.10.0">
             <ul xmlns="http://www.w3.org/1999/xhtml">
                 <li>New <code>GET /api/search</code> endpoint: full-text search over the shared site-content field, with relevance score, KWIC highlighting, paging, facets, and site title and URL drawn from producer fields.</li>
