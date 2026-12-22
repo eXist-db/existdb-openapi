@@ -45,6 +45,6 @@ public class Close extends BasicFunction {
     @Override
     public Sequence eval(final Sequence[] args, final Sequence contextSequence) throws XPathException {
         final String cursorId = args[0].getStringValue();
-        return BooleanValue.valueOf(CursorStore.getInstance().remove(cursorId));
+        return BooleanValue.valueOf(CursorStore.getInstance().remove(cursorId, context.getBroker().getCurrentSubject()));
     }
 }

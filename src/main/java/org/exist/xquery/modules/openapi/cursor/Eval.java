@@ -114,6 +114,9 @@ public class Eval extends BasicFunction {
 
     @Override
     public Sequence eval(final Sequence[] args, final Sequence contextSequence) throws XPathException {
+        // the expression is code which the caller submits: the database decides who may
+        QuerySubmission.check(this, context.getBroker());
+
         final String expr = args[0].getStringValue();
         final String moduleLoadPath = optionalString(args, 1);
         // Optional context item — the node/value `expr` will see as `.` /
@@ -197,7 +200,7 @@ public class Eval extends BasicFunction {
                 final long totalTime = compileTime + evalTime;
 
                 final String cursorId = UUID.randomUUID().toString();
-                CursorStore.getInstance().put(cursorId, result, itemCount, evalContext, source, compiled);
+                CursorStore.getInstance().put(cursorId, context.getBroker().getCurrentSubject(), result, itemCount, evalContext, source, compiled);
                 storedInCursor = true;
 
                 logger.debug("cursor:eval cursor={} items={} compile={}ms eval={}ms total={}ms pool={}",

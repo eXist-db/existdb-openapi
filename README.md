@@ -123,6 +123,32 @@ Two flavors:
 paginated UIs (browser-based editors, dashboards). See
 [Cursor lifecycle](#cursor-lifecycle) below.
 
+#### Who may run a query
+
+A query sent to `/api/eval` or `/api/query` is code submitted for execution, and
+the database decides who may do that: the `submission` attribute of `<xquery>` in
+`conf.xml`, which the REST server, the XML-RPC API and the WebSocket endpoint
+follow as well.
+
+| `submission` | Who may run a query here |
+|---|---|
+| `authenticated` (default) | any user who is logged in, not guest |
+| `enabled` | everybody, including requests without a login |
+| `disabled` | nobody |
+
+Only these two routes are affected, because only they execute code which comes
+with the request. Every other route is unchanged: what it returns or changes
+follows, as before, from the permissions of the calling user in the database.
+
+A request which may not gets `401` without a login and `403` with one. This
+application has no setting of its own for this. On an eXist-db which predates
+the `submission` setting no query is executed at all, for any user: update
+eXist-db.
+
+A cursor belongs to the user who created it. Only that user and members of the
+`dba` group can fetch from it or close it; for everybody else it does not exist
+(`404`).
+
 ### Language services
 
 For editor / IDE integration — analyze XQuery without running it. Request

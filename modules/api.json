@@ -380,7 +380,7 @@
       "post": {
         "summary": "Execute query and return cursor",
         "operationId": "query:execute",
-        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed.",
+        "description": "Compiles and evaluates an XQuery expression, returning a cursor ID for paginated result retrieval. The cursor must be closed when no longer needed. Only users who may run queries can call this; by default, any user who is logged in.",
         "tags": [
           "Query"
         ],
@@ -485,6 +485,26 @@
                     { "$ref": "#/components/schemas/Error" },
                     { "$ref": "#/components/schemas/QueryError" }
                   ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required: the request has no login, and the user it is served as may not run queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may not run queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -608,7 +628,7 @@
             }
           },
           "404": {
-            "description": "Cursor not found or expired",
+            "description": "Cursor not found or expired, or it belongs to another user. Only the user who created a cursor, and members of the dba group, can fetch from it or close it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4017,7 +4037,7 @@
       "post": {
         "summary": "Evaluate query and return serialized results as plain text",
         "operationId": "query:eval",
-        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern.",
+        "description": "Executes an XQuery expression and returns results serialized as plain text. Accepts the same serialization parameters as GET /api/query/{id}/results (method, indent, omit-xml-declaration, etc.). Designed for interactive try-it widgets where a single round-trip is preferred over the cursor pattern. Only users who may run queries can call this; by default, any user who is logged in.",
         "tags": [
           "Query"
         ],
@@ -4091,6 +4111,26 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required: the request has no login, and the user it is served as may not run queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may not run queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

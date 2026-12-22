@@ -52,6 +52,13 @@ public class Fetch extends BasicFunction {
 
     private static final Logger logger = LogManager.getLogger(Fetch.class);
 
+    /**
+     * Raised for a cursor which does not exist, has expired, or belongs to another user. A caller
+     * tells it from other errors by its name, not by the wording of the message.
+     */
+    static final ErrorCodes.ErrorCode NOT_FOUND = new ErrorCodes.ErrorCode(
+            CursorModule.qname("not-found"), "The cursor does not exist, has expired, or belongs to another user");
+
     private static final String FS_FETCH_NAME = "fetch";
     private static final String FS_FETCH_DESCRIPTION = """
             Retrieves a page of results from a cursor created by cursor:eval(). \
@@ -116,9 +123,9 @@ public class Fetch extends BasicFunction {
             }
         }
 
-        final CursorStore.CursorEntry entry = CursorStore.getInstance().get(cursorId);
+        final CursorStore.CursorEntry entry = CursorStore.getInstance().get(cursorId, context.getBroker().getCurrentSubject());
         if (entry == null) {
-            throw new XPathException(this, ErrorCodes.FOER0000, "Cursor not found or expired: " + cursorId);
+            throw new XPathException(this, NOT_FOUND, "Cursor not found or expired: " + cursorId);
         }
 
         final Sequence result = entry.result();
